@@ -1,22 +1,28 @@
 # poroshhossain-portfolio
 
-Next.js 16 App Router app, React 19, TypeScript strict. All code lives in `src/app/`; no other packages. npm is the package manager (`package-lock.json`) — one package, not a monorepo.
+Next.js 16.5.3 App Router, React 19, TypeScript strict, Tailwind v4, Biome. Single npm package (`package-lock.json`), not a monorepo; no test suite or CI. Code lives in `src/` (`app`, `components`, `data`, `lib`, `actions`); `@/*` → `src/*`. See `README.md` for content/deployment docs.
 
 ## Commands
 
-- `npm run dev` / `npm run build` — Turbopack is the default bundler.
-- `npm run lint` — runs `biome check`: lints **and** verifies formatting + import order (`organizeImports` is on). Run before finishing work; do not fix style by hand.
-- `npm run format` — `biome format --write` only formats edits. To also fix lint issues and import order: `npx biome check --write`.
-- Typecheck: `npx tsc --noEmit` (there is no `typecheck` script, no test suite, no CI).
-- Fresh clone gotcha: `next-env.d.ts` and the route helper globals (`LayoutProps`, `PageProps`, typed in generated `.next/types/`) don't exist until the first `next dev` / `next build`, and both are gitignored — `tsc` will fail on a clean checkout. Don't commit `next-env.d.ts`; it's regenerated.
+- `npm run dev` (Turbopack; also upserts the managed Next.js rules block at the bottom of this file), `npm run build` (compiles + type-checks), `npm run start`.
+- `npm run lint` = `biome check`: lints **and** verifies formatting + import order (`organizeImports` on). `npm run format` = `biome format --write` only; use `npx biome check --write` for lint/import fixes too.
+- Typecheck: `npx tsc --noEmit` (no `typecheck` script).
+- Windows/CRLF gotcha: git has `core.autocrlf=true` (LF blobs → CRLF working tree), but `biome.json` sets no `lineEnding`, so Biome expects LF. Untouched files fail `npm run lint` purely on EOL; `npx biome check --write` normalizes to LF (matching git blobs), or use `npx biome check --formatter-enabled=false` to see real lint/import errors.
+- Clean checkout: `next-env.d.ts` and `.next/types/` are gitignored generated files; `tsc` fails (`LayoutProps`, `PageProps`, route imports) until the first `next dev`/`next build`. Don't commit `next-env.d.ts`.
 
-## Framework quirks — do not undo these `next.config.ts` flags
+## Architecture / content
 
-- `reactCompiler: true`: React Compiler auto-memoizes. Don't add `memo`/`useMemo` for performance, and never mutate props/state (the compiler assumes the Rules of React).
-- `cacheComponents: true` + `partialPrefetching: true`: caching/prefetch semantics differ from stock Next.js — check `node_modules/next/dist/docs/01-app/01-getting-started/08-caching.md` before adding any dynamic data fetching.
-- Tailwind v4 with no config file: theme tokens are declared in `src/app/globals.css` under `@theme inline`, wired to `next/font` variables (`--font-geist-sans`, `--font-geist-mono`). CSS is processed by `@tailwindcss/turbopack`.
-- Dark mode is media-query based (`prefers-color-scheme` in `globals.css`), not Tailwind class-based.
-- Path alias: `@/*` → `src/*`.
+- Route groups don't affect URLs: `src/app/(public)/` holds public pages and `layout.tsx` (Navbar, `main#main`, Footer, skip link); `src/app/(admin)/layout.tsx` is the separate minimal admin shell (no nav/footer/auth yet). Keep root `layout.tsx`, `globals.css`, `not-found.tsx`, `favicon.ico`, `robots.ts` and `sitemap.ts` directly in `src/app/` so they apply globally (a `not-found.tsx` inside a group won't catch unmatched URLs).
+- All page copy is typed pure data in `src/data/{profile,skills,projects}.ts` (types in `src/lib/types.ts`); UI adapts to empty arrays with empty states. `src/app/(public)/page.tsx` composes homepage sections; `src/app/layout.tsx` builds metadata from `profile` + `siteUrl` (`src/lib/site.ts`).
+- `projects` in `src/data/projects.ts` drives cards, `/projects/[slug]`, `sitemap.xml` and 404 handling. Shipped entries are `isDemo: true` (visible Demo badge) with SVG thumbnails in `public/images/projects/` rendered via `next/image` with `unoptimized`.
+- `src/app/(public)/projects/[slug]/page.tsx` defines `generateStaticParams` only when `projects.length > 0` (Cache Components forbids an empty one) and wraps `ProjectContent` in `Suspense`; keep both when changing project data flow.
+- Contact form (`src/components/contact/ContactForm.tsx`) → `submitContact` in `src/actions/contact.ts`: shared validation in `src/lib/contact.ts`, hidden `company` honeypot, per-instance in-memory 5 requests / 15 min IP rate limit (`x-forwarded-for`). Delivery uses Resend REST via `fetch`; without `RESEND_API_KEY` it returns an explicit "not configured" error rather than faking success.
+
+## Config / env
+
+- `next.config.ts`: `reactCompiler: true` (no manual `memo`/`useMemo`; obey Rules of React), `cacheComponents: true`, `partialPrefetching: true`, Tailwind v4 via `@tailwindcss/turbopack`. Read `node_modules/next/dist/docs/` (esp. `app/getting-started/caching.md`) before adding dynamic data fetching — Next 16 semantics differ from older versions.
+- Tailwind v4 has no config file: theme tokens live in `src/app/globals.css` under `@theme inline`, wired to `next/font` Geist variables. Dark mode is `prefers-color-scheme`, not class-based.
+- Env vars are set at deploy time (there is no tracked `.env.example` despite the README reference): `NEXT_PUBLIC_SITE_URL` (canonical/OG/sitemap/robots, defaults to `http://localhost:3000`), `RESEND_API_KEY`, optional `CONTACT_TO_EMAIL` (defaults to `profile.email`) and `CONTACT_FROM`.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
@@ -27,3 +33,11 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

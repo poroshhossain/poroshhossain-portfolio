@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
-import Footer from "@/components/layout/Footer";
-import Navbar from "@/components/layout/Navbar";
+import type { ReactNode } from "react";
 import { profile } from "@/data/profile";
 import { siteUrl } from "@/lib/site";
 import "./globals.css";
@@ -21,22 +20,27 @@ const defaultDescription = profile.intro;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
+
   title: {
     default: defaultTitle,
-    template: `%s · ${profile.name}`,
+    template: `%s | ${profile.name}`,
   },
+
   description: defaultDescription,
-  applicationName: `${profile.name} — Portfolio`,
+
+  applicationName: `${profile.name} Portfolio`,
+
   authors: [{ name: profile.name, url: siteUrl }],
+
   keywords: [
-    "Full-Stack Web Engineer",
-    profile.name,
-    "Next.js",
-    "React",
+    "Full-Stack Web Developer",
+    "Next.js Developer",
+    "React Developer",
     "TypeScript",
     "Node.js",
-    "portfolio",
+    profile.name,
   ],
+
   openGraph: {
     type: "website",
     locale: "en_US",
@@ -45,11 +49,13 @@ export const metadata: Metadata = {
     title: defaultTitle,
     description: defaultDescription,
   },
+
   twitter: {
     card: "summary",
     title: defaultTitle,
     description: defaultDescription,
   },
+
   robots: {
     index: true,
     follow: true,
@@ -64,27 +70,16 @@ export const viewport: Viewport = {
   ],
 };
 
-export default function RootLayout({ children }: LayoutProps<"/">) {
+export default function RootLayout({
+  children,
+}: Readonly<{ children: ReactNode }>) {
   return (
     <html
       lang="en"
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
-      <body
-        id="top"
-        className="flex min-h-full flex-col bg-background text-foreground"
-      >
-        <a
-          href="#main"
-          className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-accent focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-accent-foreground"
-        >
-          Skip to content
-        </a>
-        <Navbar />
-        <main id="main" className="flex-1">
-          {children}
-        </main>
-        <Footer />
+      <body id="top" className="min-h-full bg-background text-foreground">
+        {children}
       </body>
     </html>
   );
