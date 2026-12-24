@@ -10,7 +10,9 @@
     "format": "biome format --write"
   },
   "dependencies": {
+    "better-auth": "^1.7.32",
     "lucide-react": "^1.62.0",
+    "mongodb": "^7.10.1",
     "next": "16.5.3",
     "react": "19.3.0",
     "react-dom": "19.3.0"
