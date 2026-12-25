@@ -2,8 +2,8 @@
 
 import { SendHorizonal } from "lucide-react";
 import { useActionState, useEffect, useRef } from "react";
-import { submitContact } from "@/actions/contact";
-import { contactLimits } from "@/lib/contact";
+import { submitContact } from "@/features/messages/actions/contact";
+import { contactLimits } from "@/features/messages/validators";
 import type { ContactFormState } from "@/lib/types";
 
 const initialState: ContactFormState = { status: "idle" };

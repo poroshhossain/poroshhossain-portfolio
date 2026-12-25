@@ -14,8 +14,8 @@
  */
 import { headers } from "next/headers";
 import { profile } from "@/data/profile";
-import { readContactForm, validateContactInput } from "@/lib/contact";
-import { checkRateLimit } from "@/lib/rate-limit";
+import { checkRateLimit } from "@/features/messages/rate-limit";
+import { readContactForm, validateContactInput } from "@/features/messages/validators";
 import type { ContactFormState } from "@/lib/types";
 
 const RATE_LIMIT = { limit: 5, windowMs: 15 * 60 * 1000 };

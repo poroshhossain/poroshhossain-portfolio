@@ -1,7 +1,7 @@
-import { ContactForm } from "@/components/contact/ContactForm";
 import { Section } from "@/components/ui/Section";
 import { SocialIcon } from "@/components/ui/SocialLinkButton";
 import { profile } from "@/data/profile";
+import { ContactForm } from "@/features/messages/ContactForm";
 import type { SocialLink } from "@/lib/types";
 
 /** Direct contact rows (email, socials, phone/WhatsApp when provided). */

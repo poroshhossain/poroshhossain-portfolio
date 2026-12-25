@@ -1,7 +1,7 @@
-import { ProjectCard } from "@/components/projects/ProjectCard";
 import { Section } from "@/components/ui/Section";
 import { profile } from "@/data/profile";
 import { projects } from "@/data/projects";
+import { ProjectCard } from "@/features/projects/ProjectCard";
 
 export function Projects() {
   return (
