@@ -30,8 +30,8 @@ export const profile: Profile = {
     },
   ],
   profilePhoto: {
-    src: "/images/profile.jpg",
-    alt: "Porosh Hossain working at his desk",
+    src: "/images/porosh-hossain.jpeg",
+    alt: "Portrait of Porosh Hossain",
   },
   location: undefined, // e.g. "Dhaka, Bangladesh"
   about: {
