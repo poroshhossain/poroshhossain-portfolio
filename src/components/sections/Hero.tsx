@@ -2,9 +2,9 @@ import { ArrowRight, Download } from "lucide-react";
 import Image from "next/image";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Container } from "@/components/ui/Container";
-import { SocialLinkButton } from "@/components/ui/SocialLinkButton";
 import { profile } from "@/data/profile";
 import { initialsOf } from "@/lib/utils";
+import { TechStackMarquee } from "./TechStackMarquee";
 
 /**
  * Above-the-fold introduction. Server-rendered; only the navbar and the
@@ -25,8 +25,8 @@ export function Hero() {
         className="pointer-events-none absolute -top-32 left-1/2 h-96 w-96 -translate-x-1/2 rounded-full bg-accent/10 blur-3xl lg:top-1/4 lg:right-0 lg:left-auto lg:translate-x-1/4"
       />
 
-      <Container className="relative grid items-center gap-8 pt-14 pb-8 sm:gap-12 sm:pt-20 sm:pb-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-16 lg:pt-24 lg:pb-12">
-        <div className="max-w-2xl">
+      <Container className="relative grid items-center gap-8 pt-14 pb-8 text-center sm:gap-12 sm:pt-20 sm:pb-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-16 lg:pt-24 lg:pb-12 lg:text-left">
+        <div className="mx-auto max-w-2xl lg:mx-0">
           <p className="inline-flex items-center gap-2.5 rounded-full border border-border bg-surface px-3.5 py-1.5 font-mono text-xs font-medium tracking-wide text-accent-soft shadow-sm">
             <span
               aria-hidden="true"
@@ -35,22 +35,23 @@ export function Hero() {
             {profile.role}
           </p>
 
-          <h1 className="mt-7 text-5xl font-semibold tracking-tighter text-balance sm:text-6xl lg:text-7xl">
+          <h1 className="mt-7 text-4xl font-semibold tracking-tighter text-balance sm:text-5xl md:text-6xl lg:text-7xl">
             {profile.name}
           </h1>
 
-          <p className="mt-6 border-l-2 border-accent pl-4 text-xl font-medium tracking-tight text-pretty text-foreground/90 sm:text-2xl">
+          <p className="mx-auto mt-6 max-w-xl text-lg font-medium tracking-tight text-pretty text-foreground/90 sm:text-xl lg:max-w-none lg:border-l-2 lg:border-accent lg:pl-4 lg:text-2xl">
             {profile.headline}
           </p>
 
-          <p className="mt-5 max-w-xl text-base leading-7 text-muted">
+          <p className="mx-auto mt-5 max-w-xl text-base leading-7 text-muted lg:mx-0">
             {profile.intro}
           </p>
 
-          <div className="mt-9 flex flex-wrap items-center gap-3">
+          <div className="mt-9 flex w-full flex-col items-center justify-center gap-3 sm:w-auto sm:flex-row lg:justify-start">
             <ButtonLink
               href="#projects"
               variant="primary"
+              className="w-full justify-center sm:w-auto"
               icon={<ArrowRight className="size-4" aria-hidden="true" />}
             >
               View Projects
@@ -59,31 +60,15 @@ export function Hero() {
               href="/resume.pdf"
               download
               variant="outline"
+              className="w-full justify-center sm:w-auto"
               icon={<Download className="size-4" aria-hidden="true" />}
             >
               Download Resume
             </ButtonLink>
           </div>
-
-          <div className="mt-10 flex items-center gap-4">
-            <span className="font-mono text-[11px] font-medium uppercase tracking-widest text-muted">
-              Connect
-            </span>
-            <span aria-hidden="true" className="h-px flex-1 bg-border" />
-            <ul
-              className="flex items-center gap-1"
-              aria-label="Social profiles"
-            >
-              {profile.socials.map((social) => (
-                <li key={social.href}>
-                  <SocialLinkButton social={social} />
-                </li>
-              ))}
-            </ul>
-          </div>
         </div>
 
-        <div className="relative mx-auto w-full max-w-sm lg:max-w-none lg:justify-self-end">
+        <div className="relative mx-auto w-full max-w-sm sm:max-w-md lg:max-w-none lg:justify-self-end">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute -inset-4 rounded-[2.5rem] bg-accent/10 blur-2xl"
@@ -111,6 +96,7 @@ export function Hero() {
           </div>
         </div>
       </Container>
+      <TechStackMarquee />
     </section>
   );
 }

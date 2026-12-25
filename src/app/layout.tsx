@@ -5,6 +5,7 @@ import Navbar from "@/components/layout/Navbar";
 import { profile } from "@/data/profile";
 import { siteUrl } from "@/lib/site";
 import "./globals.css";
+import { FloatingContactWidget } from "@/components/layout/FloatingContactWidget";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -83,6 +84,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Navbar />
         <main id="main" className="flex-1">
           {children}
+          <FloatingContactWidget/>
         </main>
         <Footer />
       </body>
