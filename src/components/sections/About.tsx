@@ -6,7 +6,7 @@ export function About() {
   const hasInterests = about.interests.length > 0;
 
   return (
-    <Section id="about" title="About me">
+    <Section id="about" title="About me" className="pt-12 sm:pt-16">
       <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px]">
         <div className="max-w-3xl space-y-4">
           {about.paragraphs.map((paragraph) => (
