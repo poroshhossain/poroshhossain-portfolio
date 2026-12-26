@@ -4,6 +4,7 @@ import { Download, Menu, X } from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { profile } from "@/data/profile";
+import { authClient } from "@/lib/auth-client";
 import { cn, initialsOf } from "@/lib/utils";
 
 type NavItem = { label: string; href: string; id: string };
@@ -25,6 +26,9 @@ const NAV_ITEMS: NavItem[] = [
 export default function Navbar() {
   const [active, setActive] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
+  const { data: session } = authClient.useSession();
+  const dashboardHref =
+    session?.user?.role === "admin" ? "/admin/dashboard" : "/admin/login";
 
   // Section ids only exist on the homepage; highlight there, never on /projects/*.
   const sectionIds = useMemo(() => NAV_ITEMS.map((item) => item.id), []);
@@ -131,6 +135,12 @@ export default function Navbar() {
                 </Link>
               );
             })}
+            <Link
+              href={dashboardHref}
+              className="rounded-md px-3 py-2 text-sm text-muted transition-colors hover:text-foreground"
+            >
+              Dashboard
+            </Link>
             <a
               href="/resume.pdf"
               download
@@ -190,6 +200,15 @@ export default function Navbar() {
                   </Link>
                 </li>
               ))}
+              <li>
+                <Link
+                  href={dashboardHref}
+                  onClick={() => setMenuOpen(false)}
+                  className="block rounded-lg px-3 py-3 text-base text-muted transition-colors hover:bg-foreground/5 hover:text-foreground"
+                >
+                  Dashboard
+                </Link>
+              </li>
               <li>
                 <a
                   href="/resume.pdf"

@@ -1,20 +1,39 @@
-import { MongoClient } from 'mongodb';
+import { type Db, MongoClient } from "mongodb";
 
+/**
+ * Single shared MongoDB connection for the entire app (repositories + Better
+ * Auth). Cached on globalThis so Next.js dev HMR never opens duplicate clients.
+ */
+const globalForMongo = globalThis as typeof globalThis & {
+  portfolioMongoClient?: MongoClient;
+};
 
-const client = new MongoClient(process.env.MONGODB_URI as string);
-
-export async function connectToMongoDB() {
-    try {
-        await client.connect();
-        console.log("You successfully connected to MongoDB!");
-        const db = client.db(process.env.MONGODB_DB)
-        return db;
-    } catch (err) {
-        console.dir(err);
-    }
+export function getMongoClient(): MongoClient {
+  const uri = process.env.MONGODB_URI;
+  if (!uri) {
+    throw new Error("Missing MONGODB_URI environment variable");
+  }
+  globalForMongo.portfolioMongoClient ??= new MongoClient(uri);
+  return globalForMongo.portfolioMongoClient;
 }
 
-// Call this only when your application terminates
-// export async function disconnectFromMongoDB() {
-//     await client.close();
-// }
+/** Synchronous Db handle for adapters; no socket is opened until first query. */
+export function getDb(): Db {
+  return getMongoClient().db(process.env.MONGODB_DB);
+}
+
+/** Connected client (shared with the Better Auth MongoDB adapter for transactions). */
+export function getClientPromise(): Promise<MongoClient> {
+  return getMongoClient().connect();
+}
+
+/** Backwards-compatible helper used by existing server repositories. */
+export async function connectToMongoDB(): Promise<Db | undefined> {
+  try {
+    await getClientPromise();
+    return getDb();
+  } catch (error) {
+    console.error("MongoDB connection failed:", error);
+    return undefined;
+  }
+}
