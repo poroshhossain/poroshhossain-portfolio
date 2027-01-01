@@ -28,7 +28,7 @@ export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false);
   const { data: session } = authClient.useSession();
   const dashboardHref =
-    session?.user?.role === "admin" ? "/admin/dashboard" : "/admin/login";
+    session?.user?.role === "admin" ? "/dashboard" : "/login";
 
   // Section ids only exist on the homepage; highlight there, never on /projects/*.
   const sectionIds = useMemo(() => NAV_ITEMS.map((item) => item.id), []);

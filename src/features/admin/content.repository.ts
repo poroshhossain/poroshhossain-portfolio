@@ -91,7 +91,12 @@ export async function getDashboardStats(): Promise<DashboardStats> {
         title: item.title,
         slug: item.slug,
         featured: Boolean(item.featured),
-        published: item.published !== false,
+        published:
+          "status" in item
+            ? (item as { status?: string }).status !== "draft"
+            : "published" in item
+              ? (item as { published?: boolean }).published !== false
+              : true,
         displayOrder: item.displayOrder ?? 0,
       })),
     };

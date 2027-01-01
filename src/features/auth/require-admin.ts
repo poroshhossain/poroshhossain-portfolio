@@ -21,7 +21,7 @@ export async function requireAdmin(): Promise<void> {
   const user = session?.user;
 
   if (!user) {
-    redirect("/admin/login");
+    redirect("/login");
   }
 
   if (
@@ -32,6 +32,18 @@ export async function requireAdmin(): Promise<void> {
     // Authenticated but not the owner: reject dashboard access.
     redirect("/");
   }
+}
+
+/** Non-throwing admin check for public GET handlers that branch on role. */
+export async function isAdminSession(): Promise<boolean> {
+  const session = await auth.api.getSession({ headers: await headers() });
+  const user = session?.user;
+  return Boolean(
+    user &&
+      adminEmail &&
+      user.email.toLowerCase() === adminEmail &&
+      (user.role === "admin" || adminUserIds.includes(user.id)),
+  );
 }
 
 /** API-route variant: returns 401 JSON instead of redirecting. */

@@ -2,6 +2,7 @@
 
 import {
   BriefcaseBusiness,
+  FileText,
   FolderKanban,
   Layers3,
   LayoutDashboard,
@@ -13,18 +14,26 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
-const navItems: readonly {
+export const dashboardNavItems: readonly {
   label: string;
   href: string;
   Icon: LucideIcon;
 }[] = [
-  { label: "Overview", href: "/admin/dashboard", Icon: LayoutDashboard },
-  { label: "Projects", href: "/admin/projects", Icon: FolderKanban },
+  { label: "Overview", href: "/dashboard", Icon: LayoutDashboard },
+  { label: "Projects", href: "/dashboard/projects", Icon: FolderKanban },
   { label: "Skills", href: "/admin/skills", Icon: Layers3 },
   { label: "Experience", href: "/admin/experience", Icon: BriefcaseBusiness },
+  { label: "About", href: "/admin/about", Icon: FileText },
   { label: "Messages", href: "/admin/messages", Icon: MessageSquare },
   { label: "Settings", href: "/admin/settings", Icon: Settings2 },
 ];
+
+export function getDashboardTitle(pathname: string): string {
+  return (
+    dashboardNavItems.find((item) => pathname.startsWith(item.href))?.label ??
+    "Dashboard"
+  );
+}
 
 export function DashboardNavbar({
   compact = false,
@@ -38,7 +47,7 @@ export function DashboardNavbar({
   return (
     <nav aria-label="Admin" className="flex-1 px-2 py-4">
       <ul className="space-y-1">
-        {navItems.map(({ label, href, Icon }) => {
+        {dashboardNavItems.map(({ label, href, Icon }) => {
           const active = pathname.startsWith(href);
           return (
             <li key={href}>

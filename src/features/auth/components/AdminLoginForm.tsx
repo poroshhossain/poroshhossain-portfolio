@@ -21,7 +21,7 @@ export function AdminLoginForm() {
   useEffect(() => {
     if (!session?.user) return;
     if (session.user.role === "admin") {
-      router.replace("/admin/dashboard");
+      router.replace("/dashboard");
       router.refresh();
       return;
     }
@@ -55,7 +55,7 @@ export function AdminLoginForm() {
           setError("This account does not have administrator access.");
           return;
         }
-        router.replace("/admin/dashboard");
+        router.replace("/dashboard");
         router.refresh();
       } catch {
         setError("Unable to reach the authentication service. Please try again.");

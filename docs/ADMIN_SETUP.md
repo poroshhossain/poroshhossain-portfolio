@@ -1,70 +1,72 @@
 # Admin authentication setup
 
-This repository is a **Next.js 16 App Router** application (no separate Express server). The backend for authentication is the Next.js Route Handler `src/app/api/auth/[...all]/route.ts`, backed by **Better Auth 1.7.x** with `@better-auth/mongo-adapter` and the official `admin()` plugin. The single MongoDB connection is in `src/lib/db.ts`.
+Minimal owner-only authentication using the **official Better Auth Admin Plugin** (`admin()` + `adminClient()`), email/password, and the existing MongoDB adapter in `src/lib/db.ts`. No custom auth APIs, JWT, password hashing, or separate User/Admin models.
 
-## Required environment variables
+## 1. Configure environment variables
 
-Copy `.env.example` to `.env.local` locally, or set these in your deployment platform (server-side only — never use `NEXT_PUBLIC_` for secrets):
+Copy `.env.example` to `.env.local` (or set these in your deployment platform — server-side only, never `NEXT_PUBLIC_`):
 
-| Variable | Purpose |
-| --- | --- |
-| `MONGODB_URI`, `MONGODB_DB` | Shared MongoDB connection for the app and Better Auth |
-| `MONGODB_TRANSACTIONS` | Set `false` only for standalone MongoDB without replica set |
-| `BETTER_AUTH_SECRET` | Random 32-byte secret (`openssl rand -base64 32`) |
-| `BETTER_AUTH_URL` | App origin (`http://localhost:3000` locally, `https://your-domain.com` in prod) |
-| `AUTH_TRUSTED_ORIGINS` | Optional comma-separated additional trusted origins |
-| `ADMIN_EMAIL` | Authorized owner email, checked by `requireAdmin()` |
-| `ADMIN_PASSWORD` | Used **only** by the one-time seed script (12–128 characters) |
-| `ADMIN_NAME` | Display name for the initial admin account |
-| `ADMIN_USER_IDS` | Optional comma-separated admin user IDs |
-| `NEXT_PUBLIC_SITE_URL` | Canonical URL for metadata, OG, sitemap, robots |
+```env
+MONGODB_URI=mongodb+srv://...
+MONGODB_DB=porosh-hossain-db
+BETTER_AUTH_SECRET=<openssl rand -base64 32>
+BETTER_AUTH_URL=http://localhost:3000
+ADMIN_EMAIL=you@example.com
+# optional
+AUTH_TRUSTED_ORIGINS=
+ADMIN_USER_IDS=
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+```
 
-Never commit `.env.local` or log `ADMIN_PASSWORD`, `BETTER_AUTH_SECRET`, or `MONGODB_URI`.
+`BETTER_AUTH_URL` must match the origin you open in the browser (e.g. `http://localhost:3000` locally, `https://your-domain.com` in production).
 
-## Create the first admin
+## 2. Create the first admin (official CLI)
+
+With `.env.local` in place, run:
+
+```bash
+npx auth@latest create-admin --config src/lib/auth.ts --email "$ADMIN_EMAIL" --name "Porosh Hossain" --role admin
+```
+
+The CLI prompts for a password interactively (at least 12 characters, matching `src/lib/auth.ts`) and creates the account with `role: "admin"` using Better Auth's official API. On Windows PowerShell use `$env:ADMIN_EMAIL` instead of `$ADMIN_EMAIL`, or pass your admin email directly.
+
+The CLI checks for existing users before creating another admin; it will not silently create duplicates. No public admin registration endpoint exists, and `user.role` is `input: false` in the Admin plugin, so normal users can never be promoted through public input.
+
+## 3. Start the project
 
 ```bash
 npm install
-npm run seed:admin
+npm run dev
 ```
 
-This runs `scripts/seed-admin.ts`, which validates the environment and calls Better Auth's official server-side API `auth.api.createUser({ body: { email, password, name, role: "admin" } })` with **no HTTP headers/session** — a trusted server-side context. Better Auth hashes the password, creates the `user` with `role: "admin"`, and links the `credential` account.
+## 4. Log in
 
-- **Idempotent**: checks for an existing `user` with `ADMIN_EMAIL` first; never creates duplicates.
-- **Never overwrites** an existing admin's password.
-- Never logs passwords, hashes, or secrets.
-- The seed is a local/CLI script only — no public seed endpoint exists.
+1. Open **http://localhost:3000/login**.
+2. Enter the admin email and password created in step 2.
+3. On success you are redirected to **http://localhost:3000/dashboard**.
 
-## Log in
+The public navbar's **Dashboard** link goes to `/login` when logged out and `/dashboard` when authenticated as an admin. **Sign out** uses `authClient.signOut()`, invalidates the session, and redirects to `/login`.
 
-1. Start the app: `npm run dev` (or `npm run build && npm run start`).
-2. Go to **`/admin/login`**.
-3. Sign in with `ADMIN_EMAIL` and the `ADMIN_PASSWORD` used for seeding.
+## 5. How protection works
 
-After Better Auth verifies credentials and the `admin` role, you are redirected to **`/admin/dashboard`**. On the public navbar, **Dashboard** links to `/admin/login` when logged out and `/admin/dashboard` when authenticated as admin.
+- `src/lib/auth.ts`: `betterAuth({ ..., emailAndPassword: { enabled: true, disableSignUp: true }, plugins: [admin({ adminUserIds }), nextCookies()] })` with restricted `disabledPaths`, secure `httpOnly` cookies, and rate limiting.
+- `src/lib/auth-client.ts`: `createAuthClient({ plugins: [adminClient()] })`.
+- `src/app/api/auth/[...all]/route.ts`: official `toNextJsHandler(auth)` (no custom auth API routes).
+- `src/app/(dashboard)/layout.tsx`: server-side `requireAdmin()` guards every dashboard route; unauthenticated → `/login`, non-admin → `/`.
+- `src/features/auth/require-admin.ts`: verifies the Better Auth session, `ADMIN_EMAIL`, and `role === "admin"` (or `ADMIN_USER_IDS`); `requireAdminApi()` returns 401 for API routes.
 
-## Access control
+## 6. Production deployment
 
-- `src/features/auth/require-admin.ts` provides `requireAdmin()` (pages/Server Actions) and `requireAdminApi()` (401 JSON for API routes). Both verify the Better Auth session server-side, require `ADMIN_EMAIL`, and require `role === "admin"` or an ID in `ADMIN_USER_IDS`.
-- Unauthenticated users visiting `/admin/dashboard` are redirected to `/admin/login`; authenticated non-admins are rejected.
-- `src/lib/auth.ts` sets `emailAndPassword.disableSignUp: true`, restricts `disabledPaths` to sign-in/get-session/sign-out only, uses secure `httpOnly` cookies on HTTPS, and rate-limits `/sign-in/email` in production.
-- The Admin plugin marks `user.role` with `input: false`, so public input cannot assign admin privileges.
-- Logout calls `authClient.signOut()`, which invalidates the Better Auth session and cookie.
+1. Set the environment variables in your host with `https://` URLs for `BETTER_AUTH_URL` and `NEXT_PUBLIC_SITE_URL` (secure cookies are enabled automatically).
+2. Run `npm run build && npm run start`.
+3. Run the `npx auth@latest create-admin ...` command once against the production database (set production env vars first).
+4. Confirm `/login`, `/dashboard`, and public portfolio pages work.
 
-## Production deployment
-
-1. Set all environment variables in the hosting platform; use `https://` for `BETTER_AUTH_URL` and `NEXT_PUBLIC_SITE_URL` so secure cookies are enabled.
-2. Run `npm run build` and start with `npm run start`.
-3. Run `npm run seed:admin` **once** against the production database using the same env values; remove `ADMIN_PASSWORD` from runtime env afterwards if you don't need re-seeding.
-4. Verify `/admin/login` works and `/admin/dashboard` redirects when logged out.
-5. Use a strong, unique `BETTER_AUTH_SECRET` per environment and rotate it if exposed.
-
-## Troubleshooting login problems
+## 7. Troubleshooting
 
 | Symptom | Cause / fix |
 | --- | --- |
-| `Invalid email or password` | No admin account seeded yet, or wrong email/password. Verify `db.user.findOne({ email: "..." }, { email: 1, role: 1 })` in `MONGODB_DB` and re-run `npm run seed:admin` if the collection is empty. |
-| `ADMIN_PASSWORD must be 12–128 characters` | Your `ADMIN_PASSWORD` in `.env.local` is too short; set 12+ characters and re-run `npm run seed:admin`. |
-| `Account already exists ... No changes made` | Seed is idempotent — it will not reset an existing password. Use Better Auth's authenticated admin APIs to change it, or delete that user and re-seed. |
-| Redirected to `/` after signing in | Session exists but the account isn't the configured `ADMIN_EMAIL` / admin role. Check `ADMIN_EMAIL`, `ADMIN_USER_IDS`, and the user's `role` field. |
-| Login works locally but not in production | Check `BETTER_AUTH_URL`, `NEXT_PUBLIC_SITE_URL`, `AUTH_TRUSTED_ORIGINS`, HTTPS secure cookies, and that the seed ran against the production `MONGODB_DB`. |
+| `Invalid email or password` | No admin created in the current `MONGODB_DB`, or wrong credentials. Check `db.user.findOne({ email: "..." }, { email: 1, role: 1 })` and run the CLI command against the right database. |
+| `Invalid origin` | `BETTER_AUTH_URL` doesn't match the browser origin; update it and restart. |
+| Redirected to `/` after login | Session user isn't `ADMIN_EMAIL` with `role: "admin"`; check the `user.role` field and `ADMIN_EMAIL`/`ADMIN_USER_IDS`. |
+| CLI cannot find config | Pass `--config src/lib/auth.ts` explicitly and ensure `.env.local` variables are loaded. |

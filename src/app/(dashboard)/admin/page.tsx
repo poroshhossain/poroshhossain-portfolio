@@ -3,5 +3,5 @@ import { requireAdmin } from "@/features/auth/require-admin";
 
 export default async function AdminIndexPage() {
   await requireAdmin();
-  redirect("/admin/dashboard");
+  redirect("/dashboard");
 }
