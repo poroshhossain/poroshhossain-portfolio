@@ -21,7 +21,7 @@ export const dashboardNavItems: readonly {
 }[] = [
   { label: "Overview", href: "/dashboard", Icon: LayoutDashboard },
   { label: "Projects", href: "/dashboard/projects", Icon: FolderKanban },
-  { label: "Skills", href: "/admin/skills", Icon: Layers3 },
+  { label: "Skills", href: "/dashboard/skills", Icon: Layers3 },
   { label: "Experience", href: "/admin/experience", Icon: BriefcaseBusiness },
   { label: "About", href: "/admin/about", Icon: FileText },
   { label: "Messages", href: "/admin/messages", Icon: MessageSquare },
